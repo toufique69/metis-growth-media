@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Media Optimization with METIS — Round 1</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2788%27>%F0%9F%A7%AB</text></svg>">
+<style>html{background:#f5f7f6}@media(prefers-color-scheme:dark){html{background:#11181a}}</style>
+</head>
+<body>
+<style>
+  :root {
+    --bg: #f5f7f6; --panel: #ffffff; --ink: #13211d; --muted: #5b6b65;
+    --line: #dde5e2; --line-strong: #c6d2ce;
+    --accent: #0f7d6b; --accent-soft: #e3f0ec;
+    --teal: #0f7d6b; --ochre: #b06a2c; --ochre-soft: #f4e9dd;
+    --warn: #9a6a12; --warn-bg: #fbf3e0; --warn-line: #ecd9a8;
+    --neutral-grid: #eef2f0;
+    --shadow: 0 1px 2px rgba(19,33,29,.05), 0 6px 20px rgba(19,33,29,.05);
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11181a; --panel: #182123; --ink: #e8efec; --muted: #93a49e;
+      --line: #263133; --line-strong: #33413f;
+      --accent: #43b7a1; --accent-soft: #17322e;
+      --teal: #43b7a1; --ochre: #d69a5c; --ochre-soft: #33261a;
+      --warn: #e0b567; --warn-bg: #2a2213; --warn-line: #4a3c1e;
+      --neutral-grid: #1d2729;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f7f6; --panel: #ffffff; --ink: #13211d; --muted: #5b6b65;
+    --line: #dde5e2; --line-strong: #c6d2ce; --accent: #0f7d6b; --accent-soft: #e3f0ec;
+    --teal: #0f7d6b; --ochre: #b06a2c; --ochre-soft: #f4e9dd;
+    --warn: #9a6a12; --warn-bg: #fbf3e0; --warn-line: #ecd9a8; --neutral-grid: #eef2f0;
+  }
+  :root[data-theme="dark"] {
+    --bg: #11181a; --panel: #182123; --ink: #e8efec; --muted: #93a49e;
+    --line: #263133; --line-strong: #33413f; --accent: #43b7a1; --accent-soft: #17322e;
+    --teal: #43b7a1; --ochre: #d69a5c; --ochre-soft: #33261a;
+    --warn: #e0b567; --warn-bg: #2a2213; --warn-line: #4a3c1e; --neutral-grid: #1d2729;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 40px) 72px; }
+
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+    font-weight: 650; margin: 0 0 10px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(27px, 5vw, 43px);
+    line-height: 1.09; letter-spacing: -.01em; text-wrap: balance; margin: 0 0 14px; }
+  .lede { font-size: clamp(15px, 2.2vw, 18px); color: var(--muted); max-width: 64ch; margin: 0; }
+  h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    font-weight: 650; margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  section { margin-top: clamp(38px, 6vw, 60px); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 30px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .stat .k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .stat .v { font-family: var(--mono); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+  .stat.hero-stat { background: var(--accent-soft); border-color: transparent; }
+  .stat.hero-stat .v { color: var(--accent); }
+
+  .callout { display: grid; grid-template-columns: auto 1fr; gap: 16px; background: var(--warn-bg);
+    border: 1px solid var(--warn-line); border-radius: 12px; padding: 20px 22px; align-items: start; }
+  .callout .mark { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--warn); }
+  .callout p { margin: 0 0 10px; } .callout p:last-child { margin-bottom: 0; }
+  .callout strong { color: var(--ink); }
+  .callout .q { font-family: var(--serif); font-size: 17px; font-style: italic; color: var(--ink); }
+
+  .tbl-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  thead th { text-align: right; font-weight: 600; color: var(--muted); font-size: 11px; letter-spacing: .04em;
+    text-transform: uppercase; padding: 13px 12px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
+  thead th:first-child, thead th.l { text-align: left; }
+  tbody td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); font-family: var(--mono);
+    font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody td.l { text-align: left; font-family: var(--sans); }
+  tbody tr:last-child td { border-bottom: none; }
+  .comp-col { color: var(--ink); }
+  .rank { color: var(--muted); }
+
+  .meter { display: inline-grid; grid-template-columns: 64px 34px; align-items: center; gap: 8px; }
+  .meter .bar { height: 7px; border-radius: 4px; background: var(--neutral-grid); overflow: hidden; }
+  .meter .bar > span { display: block; height: 100%; border-radius: 4px; }
+  .meter .num { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+  .tbl-note { font-size: 12.5px; color: var(--muted); margin: 10px 2px 0; }
+  .legend { display: inline-flex; gap: 14px; margin-left: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); background: var(--panel); display: flex; flex-direction: column; }
+  .card .top { padding: 18px 20px 14px; }
+  .card .tag { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 650; }
+  .card.metis .tag { color: var(--ochre); } .card.gp .tag { color: var(--teal); }
+  .card .od { font-family: var(--mono); font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 8px 0 2px; }
+  .card .od small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .card .note { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+  .card .recipe { border-top: 1px solid var(--line); padding: 12px 20px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
+  .card .recipe .r { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 13px; border-bottom: 1px dashed var(--line); }
+  .card .recipe .r:nth-last-child(-n+1) { border-bottom: none; }
+  .card .recipe .n { color: var(--muted); } .card .recipe .a { font-family: var(--mono); font-weight: 600; }
+  .flag { display: inline-block; margin-top: 12px; font-size: 12px; background: var(--warn-bg); color: var(--warn);
+    border: 1px solid var(--warn-line); border-radius: 7px; padding: 6px 10px; }
+
+  .steps { display: grid; gap: 2px; counter-reset: s; }
+  .step { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .step:last-child { border-bottom: none; }
+  .step .no { counter-increment: s; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent); width: 30px; }
+  .step .no::before { content: counter(s, decimal-leading-zero); }
+  .step h3 { margin: 0 0 4px; font-size: 15.5px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14px; }
+  .step code { font-family: var(--mono); font-size: 12.5px; background: var(--neutral-grid); padding: 1px 6px; border-radius: 5px; color: var(--ink); }
+
+  .files { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .file { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12.5px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .file .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  footer a { color: var(--accent); text-decoration: none; }
+  a:focus-visible, .file:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (max-width: 680px) {
+    .cmp { grid-template-columns: 1fr; }
+    .card .recipe { grid-template-columns: 1fr; }
+    thead th, tbody td { padding-left: 9px; padding-right: 9px; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">METIS active learning · Google Colab · Round 1</p>
+    <h1>25 media recipes from METIS — a round-1 plan toward higher OD</h1>
+    <p class="lede">METIS's XGBoost ensemble + UCB acquisition, run on your 3 experiments, selects the batch below
+    and predicts the best condition. Objective: optical density at 600&nbsp;nm.</p>
+
+    <div class="stats">
+      <div class="stat hero-stat"><p class="k">Current best OD</p><p class="v">1.017</p></div>
+      <div class="stat"><p class="k">Maximum mix</p><p class="v">0.35</p></div>
+      <div class="stat"><p class="k">Minimum mix</p><p class="v">0.106</p></div>
+      <div class="stat"><p class="k">Design space</p><p class="v">206,976</p></div>
+      <div class="stat"><p class="k">Experiments so far</p><p class="v">3</p></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Read this first</h2>
+    <div class="callout">
+      <div class="mark">!</div>
+      <div>
+        <p>METIS <strong>is</strong> the engine here — but you have only <strong>3 experiments and 7 variables.</strong>
+        METIS's default tree settings can't split 3 points, so the notebook configures its ensemble for a tiny
+        dataset (shallow trees). METIS then learns a coarse landscape and produces the 25 recipes below.</p>
+        <p>Two honest consequences of 3 points: METIS predicts <strong>nearly the same OD (~0.96) for all 25</strong>
+        (it can't finely rank them yet — test as many as you can), and its single best-condition pick comes out
+        <strong>nutrient-heavy</strong>, near your Maximum mix that grew poorly. A Gaussian-process cross-check
+        (also in the notebook) points back to an interior recipe — shown side by side below.</p>
+        <p class="q">“More of everything” is worse: your Maximum mix (all high) gave only 0.35. The best recipe is
+        an interior one — which is what iterating toward will reveal.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Best predicted condition — two views</h2>
+    <div class="cmp">
+      <div class="card metis">
+        <div class="top">
+          <span class="tag">METIS (your submission)</span>
+          <p class="od">0.956<small> ± 0.086</small></p>
+          <p class="note">METIS ensemble's highest-predicted recipe.</p>
+          <span class="flag">⚠ nutrient-heavy (≈82% of each range) — tree coarseness at 3 points</span>
+        </div>
+        <div class="recipe">
+          <div class="r"><span class="n">Glucose</span><span class="a">8</span></div>
+          <div class="r"><span class="n">Maltose</span><span class="a">17</span></div>
+          <div class="r"><span class="n">Cellobiose</span><span class="a">17</span></div>
+          <div class="r"><span class="n">Peptone</span><span class="a">15</span></div>
+          <div class="r"><span class="n">Yeast Ext.</span><span class="a">20</span></div>
+          <div class="r"><span class="n">K₂HPO₄</span><span class="a">20</span></div>
+          <div class="r"><span class="n">Tween 80</span><span class="a">750</span></div>
+        </div>
+      </div>
+      <div class="card gp">
+        <div class="top">
+          <span class="tag">GP cross-check (second opinion)</span>
+          <p class="od">1.009<small> ± 0.082</small></p>
+          <p class="note">Smoother model; respects your interior optimum. Near your current best recipe.</p>
+        </div>
+        <div class="recipe">
+          <div class="r"><span class="n">Glucose</span><span class="a">2</span></div>
+          <div class="r"><span class="n">Maltose</span><span class="a">10</span></div>
+          <div class="r"><span class="n">Cellobiose</span><span class="a">11</span></div>
+          <div class="r"><span class="n">Peptone</span><span class="a">10</span></div>
+          <div class="r"><span class="n">Yeast Ext.</span><span class="a">10</span></div>
+          <div class="r"><span class="n">K₂HPO₄</span><span class="a">10</span></div>
+          <div class="r"><span class="n">Tween 80</span><span class="a">500</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="tbl-note">Neither can predict <em>above</em> 1.017 from 3 points — a higher OD is won in the lab, then fed back.
+    Units: g/L; Tween 80 in µL/L.</p>
+  </section>
+
+  <section>
+    <h2>The 25 combinations from METIS</h2>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Gluc</th><th>Malt</th><th>Cello</th><th>Pept</th><th>Yeast</th><th>K₂HPO₄</th><th>Tween</th>
+            <th class="l">Nutrient level</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="tbl-note">METIS predicts ≈0.96 OD for all 25 (it can't rank them at 3 points), so they're shown in METIS's
+    own UCB order. The <strong>nutrient-level</strong> bar (mean of each component's position in its range) helps you
+    prioritise: your data favours <span style="color:var(--teal);font-weight:600">moderate</span> recipes over
+    <span style="color:var(--ochre);font-weight:600">heavy</span> ones.
+    <span class="legend"><span><i style="background:var(--teal)"></i>moderate</span><span><i style="background:var(--ochre)"></i>heavy</span></span>
+    Units: g/L; Tween 80 in µL/L.</p>
+  </section>
+
+  <section>
+    <h2>Run it &amp; iterate</h2>
+    <div class="steps">
+      <div class="step"><span class="no"></span><div><h3>Open the notebook in Google Colab</h3><p>Upload <code>METIS_Media_Optimization.ipynb</code>, Runtime ▸ Run all. In Step 2, upload <code>Results_0.csv</code> or click Cancel to use the built-in 3 experiments. Step 3 = METIS's 25 + best condition.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Run these 25 experiments in the lab</h3><p>Vary only the 7 components; keep pH, inoculum, temperature, time and shaking fixed.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Add the measured ODs and re-run</h3><p>Append the 25 rows with their <code>yield</code> (OD) to <code>Results_0.csv</code>. METIS re-learns with every point.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Sharpen METIS at ~15–20 points</h3><p>Set <code>RANDOM_CV = True</code> in Step 3 to use METIS's full hyper-parameter search — predictions and ranking become sharp, and the loop drives OD upward.</p></div></div>
+    </div>
+
+    <div class="files">
+      <span class="file"><span class="dot"></span>METIS_Media_Optimization.ipynb</span>
+      <span class="file"><span class="dot"></span>Results_0.csv</span>
+      <span class="file"><span class="dot"></span>Recommendations_Round1_25.csv</span>
+      <span class="file"><span class="dot"></span>README.md</span>
+    </div>
+  </section>
+
+  <footer>
+    Engine: METIS (<code>bayesian_optimization()</code>, XGBoost ensemble + UCB) · GP cross-check via scikit-learn.
+    METIS: Pandi et&nbsp;al., <em>A versatile active learning workflow for optimization of genetic and metabolic networks</em>,
+    Nature Communications 2022 · <a href="https://github.com/amirpandi/METIS">github.com/amirpandi/METIS</a>
+  </footer>
+</div>
+
+<script>
+  // METIS's 25 recommendations (raw component values, in METIS UCB order)
+  const data = [
+    [5,13,17,15,20,20,750],[4,10,10,15,5,10,1000],[7,13,10,15,20,10,750],[8,10,17,10,20,5,500],
+    [8,10,17,10,20,8,1000],[6,10,17,10,15,20,1000],[9,10,14,15,20,8,250],[3,17,10,15,5,14,750],
+    [9,10,11,15,10,20,250],[3,10,14,10,10,17,1000],[5,13,11,15,15,11,1000],[5,13,11,10,5,20,500],
+    [5,17,14,15,20,8,1000],[9,10,14,15,10,20,250],[2,17,10,15,10,5,750],[4,10,10,10,10,5,750],
+    [9,17,10,15,15,14,250],[7,17,10,15,20,20,1000],[3,13,10,15,15,14,500],[5,17,14,15,15,8,1000],
+    [8,10,11,15,20,10,500],[2,17,14,10,20,17,1000],[6,10,10,10,10,10,750],[2,17,17,15,5,5,250],
+    [2,13,10,15,20,8,500],
+  ];
+  const LO = [0,5,5,5,5,5,250], HI = [10,20,20,20,20,20,1000];
+  const rows = data.map((r, idx) => {
+    const level = r.reduce((s,v,i)=> s + (v-LO[i])/(HI[i]-LO[i]), 0) / 7;
+    const pct = Math.round(level*100);
+    const col = level >= 0.6 ? "var(--ochre)" : level >= 0.45 ? "#c99a3f" : "var(--teal)";
+    return `<tr>
+      <td class="rank">${idx+1}</td>
+      ${r.map(v=>`<td class="comp-col">${v}</td>`).join("")}
+      <td class="l"><span class="meter"><span class="bar"><span style="width:${pct}%;background:${col}"></span></span><span class="num">${pct}%</span></span></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("rows").innerHTML = rows;
+</script>
+
+</body>
+</html>

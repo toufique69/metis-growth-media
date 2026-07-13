@@ -1,0 +1,18 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings (machine-specific)
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Downloaded at runtime by the notebook (Step 0) — not part of this repo
+utils.py
+
+# METIS run outputs (regenerated when you run the notebook)
+Day_*/
+Random_Combination_*.csv

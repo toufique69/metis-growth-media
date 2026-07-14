@@ -94,7 +94,7 @@ but the scientific conclusion (all 25 predicted ≈0.96, interior optimum) is st
 the tested versions.
 
 ## License
-MIT — see `LICENSE` (© 2026 Md Toufique Hasan). Note: **METIS** (Pandi et al.) is a separate project with its
+MIT — see `LICENSE`. Note: **METIS** (Pandi et al.) is a separate project with its
 own license; this repository does **not** redistribute it — the notebook fetches METIS's `utils.py` at runtime.
 
 ## Method & credit

@@ -1,5 +1,7 @@
 # Media Optimization with METIS — Active Learning for Higher OD
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toufique69/metis-growth-media/blob/main/METIS_Media_Optimization.ipynb)
+
 > **Note:** This repository is a **proof-of-concept prepared for testing purposes for another research lab** —
 > a starting-point active-learning workflow, not a validated production pipeline. It was **finalized with the
 > assistance of Claude Opus 4.8 (Anthropic).** Author: **Md Toufique Hasan**.
@@ -47,7 +49,7 @@ task specifies it.
 | `LICENSE` | MIT license — **edit the copyright name**. METIS is a separate project, fetched at runtime. |
 
 ## How to run it (Google Colab)
-1. Go to https://colab.research.google.com → **File ▸ Upload notebook** → choose `METIS_Media_Optimization.ipynb`.
+1. Click the **Open in Colab** badge above (or go to https://colab.research.google.com → **File ▸ Upload notebook** → `METIS_Media_Optimization.ipynb`).
 2. **Runtime ▸ Run all.** At Step 2 it pauses: upload `Results_0.csv`, or click **Cancel** to use the 3 built-in experiments.
 3. **Step 3** prints the 25 combinations + the best predicted condition — all produced by METIS (runs in ~10–30 s).
    **Step 4** offers a one-click download of `Recommendations_Round1_25.csv`.

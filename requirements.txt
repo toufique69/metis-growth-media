@@ -1,11 +1,14 @@
-# Tested environment for METIS_Media_Optimization.ipynb.
-# NOTE: the exact recommendation rows/values in Recommendations_Round1_25.csv depend on the
-# installed xgboost & numpy versions (XGBoost tree predictions are version-sensitive). On Google
-# Colab the versions may differ, so the precise 25 rows may not reproduce byte-for-byte — but the
-# scientific conclusion (all 25 predicted ~0.96, interior optimum) is stable.
-# On Colab you do NOT need this file: the notebook's Step 0 installs what it needs.
+# Environment that produced the authoritative recommendation files in this repository
+# (METIS_Media_Optimization.ipynb — Round 1 — and METIS_Media_Optimization_Round2.ipynb — Round 2),
+# captured from the actual producing machine (python 3.11.11).
+# NOTE: the exact recommendation rows/values depend on the installed xgboost & scikit-learn & numpy
+# versions (XGBoost tree predictions and CV winners are version-sensitive). On Google Colab the
+# versions may differ, so a rerun may not reproduce the shipped CSVs byte-for-byte — the scientific
+# design (trust region, quotas, diversity rule, probes) is version-independent.
+# On Colab you do NOT need this file: each notebook's Step 0 installs what it needs.
 
-scikit-learn==1.9.0
+scikit-learn==1.7.2
 xgboost==3.2.0
-pandas==3.0.3
-numpy==2.4.6
+pandas==2.3.0
+numpy==2.3.0
+openpyxl==3.1.5

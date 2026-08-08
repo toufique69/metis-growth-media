@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Media Optimization with METIS — Round 2</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2788%27>%F0%9F%A7%AB</text></svg>">
+<style>html{background:#f5f7f6}@media(prefers-color-scheme:dark){html{background:#11181a}}</style>
+</head>
+<body>
+<style>
+  :root {
+    --bg: #f5f7f6; --panel: #ffffff; --ink: #13211d; --muted: #5b6b65;
+    --line: #dde5e2; --line-strong: #c6d2ce;
+    --accent: #0f7d6b; --accent-soft: #e3f0ec;
+    --teal: #0f7d6b; --ochre: #b06a2c; --ochre-soft: #f4e9dd;
+    --warn: #9a6a12; --warn-bg: #fbf3e0; --warn-line: #ecd9a8;
+    --neutral-grid: #eef2f0;
+    --shadow: 0 1px 2px rgba(19,33,29,.05), 0 6px 20px rgba(19,33,29,.05);
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11181a; --panel: #182123; --ink: #e8efec; --muted: #93a49e;
+      --line: #263133; --line-strong: #33413f;
+      --accent: #43b7a1; --accent-soft: #17322e;
+      --teal: #43b7a1; --ochre: #d69a5c; --ochre-soft: #33261a;
+      --warn: #e0b567; --warn-bg: #2a2213; --warn-line: #4a3c1e;
+      --neutral-grid: #1d2729;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f7f6; --panel: #ffffff; --ink: #13211d; --muted: #5b6b65;
+    --line: #dde5e2; --line-strong: #c6d2ce; --accent: #0f7d6b; --accent-soft: #e3f0ec;
+    --teal: #0f7d6b; --ochre: #b06a2c; --ochre-soft: #f4e9dd;
+    --warn: #9a6a12; --warn-bg: #fbf3e0; --warn-line: #ecd9a8; --neutral-grid: #eef2f0;
+  }
+  :root[data-theme="dark"] {
+    --bg: #11181a; --panel: #182123; --ink: #e8efec; --muted: #93a49e;
+    --line: #263133; --line-strong: #33413f; --accent: #43b7a1; --accent-soft: #17322e;
+    --teal: #43b7a1; --ochre: #d69a5c; --ochre-soft: #33261a;
+    --warn: #e0b567; --warn-bg: #2a2213; --warn-line: #4a3c1e; --neutral-grid: #1d2729;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 40px) 72px; }
+
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+    font-weight: 650; margin: 0 0 10px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(27px, 5vw, 43px);
+    line-height: 1.09; letter-spacing: -.01em; text-wrap: balance; margin: 0 0 14px; }
+  .lede { font-size: clamp(15px, 2.2vw, 18px); color: var(--muted); max-width: 64ch; margin: 0; }
+  h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    font-weight: 650; margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  section { margin-top: clamp(38px, 6vw, 60px); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 30px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .stat .k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .stat .v { font-family: var(--mono); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+  .stat.hero-stat { background: var(--accent-soft); border-color: transparent; }
+  .stat.hero-stat .v { color: var(--accent); }
+
+  .callout { display: grid; grid-template-columns: auto 1fr; gap: 16px; background: var(--warn-bg);
+    border: 1px solid var(--warn-line); border-radius: 12px; padding: 20px 22px; align-items: start; }
+  .callout .mark { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--warn); }
+  .callout p { margin: 0 0 10px; } .callout p:last-child { margin-bottom: 0; }
+  .callout strong { color: var(--ink); }
+  .callout .q { font-family: var(--serif); font-size: 17px; font-style: italic; color: var(--ink); }
+
+  .tbl-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  thead th { text-align: right; font-weight: 600; color: var(--muted); font-size: 11px; letter-spacing: .04em;
+    text-transform: uppercase; padding: 13px 12px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
+  thead th:first-child, thead th.l { text-align: left; }
+  tbody td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); font-family: var(--mono);
+    font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody td.l { text-align: left; font-family: var(--sans); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.probe-row td { background: var(--ochre-soft); }
+  tbody tr.winner-row td { background: var(--accent-soft); }
+  .comp-col { color: var(--ink); }
+  .rank { color: var(--muted); }
+  .badge { display: inline-block; font-family: var(--sans); font-size: 10.5px; font-weight: 650; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 2px 7px; margin-left: 8px; }
+  .badge.ochre { color: var(--ochre); background: var(--ochre-soft); }
+
+  .meter { display: inline-grid; grid-template-columns: 64px 40px; align-items: center; gap: 8px; }
+  .meter .bar { height: 7px; border-radius: 4px; background: var(--neutral-grid); overflow: hidden; }
+  .meter .bar > span { display: block; height: 100%; border-radius: 4px; background: var(--teal); }
+  .meter .num { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+  .tbl-note { font-size: 12.5px; color: var(--muted); margin: 10px 2px 0; }
+  .legend { display: inline-flex; gap: 14px; margin-left: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); background: var(--panel); display: flex; flex-direction: column; }
+  .card .top { padding: 18px 20px 14px; }
+  .card .tag { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 650; color: var(--teal); }
+  .card.probe .tag { color: var(--ochre); }
+  .card .od { font-family: var(--mono); font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 8px 0 2px; }
+  .card .od small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .card .note { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+  .card .recipe { border-top: 1px solid var(--line); padding: 12px 20px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
+  .card .recipe .r { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 13px; border-bottom: 1px dashed var(--line); }
+  .card .recipe .r:nth-last-child(-n+1) { border-bottom: none; }
+  .card .recipe .n { color: var(--muted); } .card .recipe .a { font-family: var(--mono); font-weight: 600; }
+
+  .steps { display: grid; gap: 2px; counter-reset: s; }
+  .step { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .step:last-child { border-bottom: none; }
+  .step .no { counter-increment: s; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent); width: 30px; }
+  .step .no::before { content: counter(s, decimal-leading-zero); }
+  .step h3 { margin: 0 0 4px; font-size: 15.5px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14px; }
+  .step code { font-family: var(--mono); font-size: 12.5px; background: var(--neutral-grid); padding: 1px 6px; border-radius: 5px; color: var(--ink); }
+
+  .files { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .file { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12.5px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .file .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  footer a { color: var(--accent); text-decoration: none; }
+  a:focus-visible, .file:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (max-width: 680px) {
+    .cmp { grid-template-columns: 1fr; }
+    .card .recipe { grid-template-columns: 1fr; }
+    thead th, tbody td { padding-left: 9px; padding-right: 9px; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">METIS active learning · Google Colab · Round 2</p>
+    <h1>25 recipes centered on your three winners — the round-2 push toward OD&nbsp;&gt;&nbsp;2.0</h1>
+    <p class="lede">All 25 Round-1 recommendations were tested. Best OD improved 1.017 → 1.562 (+54%).
+    Round 2 concentrates the search around combinations #25, #15 and #24, exactly as instructed —
+    21 model-guided recipes plus 4 designed probes.</p>
+
+    <div class="stats">
+      <div class="stat hero-stat"><p class="k">Best OD (combo #25)</p><p class="v">1.562</p></div>
+      <div class="stat"><p class="k">Previous best</p><p class="v">1.017</p></div>
+      <div class="stat"><p class="k">Round-1 gain</p><p class="v">+54%</p></div>
+      <div class="stat"><p class="k">Round-2 target</p><p class="v">&gt; 2.0</p></div>
+      <div class="stat"><p class="k">Experiments so far</p><p class="v">28</p></div>
+      <div class="stat"><p class="k">Untested candidates scored</p><p class="v">5,605</p></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Read this first</h2>
+    <div class="callout">
+      <div class="mark">!</div>
+      <div>
+        <p><strong>The model still cannot finely rank recipes — and this report says so openly.</strong>
+        In held-out tests on the 28 experiments, no model meaningfully outperforms a constant-mean
+        predictor: the best XGBoost 5-fold-CV error (0.248) is statistically indistinguishable from the
+        held-out constant baseline (≈0.25), and the Gaussian process is worse (0.280 vs 0.252
+        leave-one-out). Round-1 calibration tells the same story: METIS predicted ≈0.96 for all 25
+        recipes; the lab measured 0.34–1.56.</p>
+        <p>So this round's scientific weight is <strong>not</strong> in <code>pred_OD</code> decimals. It is in
+        <strong>where the batch samples and how diversely</strong>: a trust region tightly around your three
+        winners, a rule that no two of the 21 model-guided picks are near-clones, and four one-factor
+        probes that answer questions the model refuses to ask (the probes are deliberately one factor
+        apart — that is what makes them controlled comparisons).</p>
+        <p class="q">Tree models cannot predict above the best OD they have seen (1.562) — every pred_OD is
+        below 2.0 by construction. OD&nbsp;&gt;&nbsp;2.0 is the experimental target, not a model promise.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What Round 1 measured</h2>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Gluc</th><th>Malt</th><th>Cello</th><th>Pept</th><th>Yeast</th><th>K₂HPO₄</th><th>Tween</th>
+            <th class="l">Measured OD₆₀₀</th>
+          </tr>
+        </thead>
+        <tbody id="r1rows"></tbody>
+      </table>
+    </div>
+    <p class="tbl-note">Highlighted rows = the three winners this round is centered on.
+    The pattern behind them: <strong>low Glucose (2 g/L)</strong> and <strong>Peptone 15 g/L</strong> in all three;
+    they disagree on Maltose, Cellobiose, Yeast Extract, K₂HPO₄ and Tween 80 — which is precisely the
+    disagreement Round 2 is designed to resolve. Units: g/L; Tween 80 in µL/L.</p>
+  </section>
+
+  <section>
+    <h2>The three centers</h2>
+    <div class="cmp">
+      <div class="card">
+        <div class="top"><span class="tag">Combination #25 · best</span>
+          <p class="od">1.562<small> OD₆₀₀</small></p>
+          <p class="note">Highest yield ever measured in this campaign. Its neighborhood gets 6 picks + 3 probes.</p></div>
+        <div class="recipe">
+          <div class="r"><span class="n">Glucose</span><span class="a">2</span></div>
+          <div class="r"><span class="n">Maltose</span><span class="a">13</span></div>
+          <div class="r"><span class="n">Cellobiose</span><span class="a">10</span></div>
+          <div class="r"><span class="n">Peptone</span><span class="a">15</span></div>
+          <div class="r"><span class="n">Yeast Ext.</span><span class="a">20</span></div>
+          <div class="r"><span class="n">K₂HPO₄</span><span class="a">8</span></div>
+          <div class="r"><span class="n">Tween 80</span><span class="a">500</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="top"><span class="tag">Combination #15</span>
+          <p class="od">1.456<small> OD₆₀₀</small></p>
+          <p class="note">High maltose, moderate yeast extract. Its neighborhood gets 6 picks + 1 probe.</p></div>
+        <div class="recipe">
+          <div class="r"><span class="n">Glucose</span><span class="a">2</span></div>
+          <div class="r"><span class="n">Maltose</span><span class="a">17</span></div>
+          <div class="r"><span class="n">Cellobiose</span><span class="a">10</span></div>
+          <div class="r"><span class="n">Peptone</span><span class="a">15</span></div>
+          <div class="r"><span class="n">Yeast Ext.</span><span class="a">10</span></div>
+          <div class="r"><span class="n">K₂HPO₄</span><span class="a">5</span></div>
+          <div class="r"><span class="n">Tween 80</span><span class="a">750</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="top"><span class="tag">Combination #24</span>
+          <p class="od">1.326<small> OD₆₀₀</small></p>
+          <p class="note">High cellobiose, low yeast extract — the most different winner. 6 picks.</p></div>
+        <div class="recipe">
+          <div class="r"><span class="n">Glucose</span><span class="a">2</span></div>
+          <div class="r"><span class="n">Maltose</span><span class="a">17</span></div>
+          <div class="r"><span class="n">Cellobiose</span><span class="a">17</span></div>
+          <div class="r"><span class="n">Peptone</span><span class="a">15</span></div>
+          <div class="r"><span class="n">Yeast Ext.</span><span class="a">5</span></div>
+          <div class="r"><span class="n">K₂HPO₄</span><span class="a">5</span></div>
+          <div class="r"><span class="n">Tween 80</span><span class="a">250</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How the 25 were chosen</h2>
+    <div class="steps">
+      <div class="step"><span class="no"></span><div><h3>Trust-region candidate sets — "centered around" made precise</h3>
+        <p>One box per winner: each component stays or moves one grid step (two steps for Glucose, whose grid is
+        3–5× finer). Plus all 72 winner-recombination crossovers. 5,608 candidates (5,605 untested), scored
+        exhaustively — no random pools, no misses.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>METIS ensemble with open diagnostics</h3>
+        <p>The promised <code>RandomizedSearchCV</code> path ran and was caught predicting near-constants
+        (top tie-class 72). A pre-registered rule then augmented it with Round 1's 36 diverse tiny-data
+        models — 56 XGBoost models total; UCB = mean + 1.41 · disagreement (√2, the early-round
+        exploration coefficient from METIS's example campaigns, as in Round 1).</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>21 model-guided picks with a diversity rule</h3>
+        <p>Quotas 6 + 6 + 6 per winner box + 3 recombinations; greedy UCB with the rule that any two picks
+        differ in ≥ 2 components — no near-clones, ties broken by a GP that prefers proximity to the winners.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>4 designed one-factor probes</h3>
+        <p>The model keeps every pick at Glucose 2 and K₂HPO₄ 5 — exactly where it can be confidently wrong
+        (see the probe cards below). Four recipes differing from a winner in exactly one component complete
+        controlled comparisons the batch would otherwise never make.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Concordance check with METIS itself</h3>
+        <p>METIS's own <code>bayesian_optimization()</code>, run on the same candidate sets, selects 9 of the same
+        21 Tier-A recipes; the differences are its arbitrary tie-breaking and missing batch-diversity rule —
+        the two gaps the selection layer closes.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The 25 round-2 recommendations</h2>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Gluc</th><th>Malt</th><th>Cello</th><th>Pept</th><th>Yeast</th><th>K₂HPO₄</th><th>Tween</th>
+            <th>pred OD</th><th>Dist</th><th class="l">Origin</th>
+          </tr>
+        </thead>
+        <tbody id="r2rows"></tbody>
+      </table>
+    </div>
+    <p class="tbl-note">Tinted rows = designed probes; they rank low <em>on purpose</em> — the XGB ensemble dislikes
+    them while the GP (which trusts proximity to the winners) likes them, and the lab result settles it.
+    <strong>Dist</strong> = number of components changed vs the nearest winner (a count of changed components,
+    not grid steps). Treat <strong>pred OD</strong> as a coarse
+    prior (see “Read this first”), not a forecast.
+    <span class="legend"><span><i style="background:var(--teal)"></i>model-guided</span><span><i style="background:var(--ochre)"></i>probe</span></span>
+    Units: g/L; Tween 80 in µL/L.</p>
+  </section>
+
+  <section>
+    <h2>The four probes — what each one asks</h2>
+    <div class="cmp">
+      <div class="card probe">
+        <div class="top"><span class="tag">Probe · G-down @#25 (rank 24)</span>
+          <p class="od">G = 1<small> g/L</small></p>
+          <p class="note">Glucose is the strongest signal in the data (lower = better), and all three winners sit at the
+          <em>bottom edge</em> of Round 1's tested range. Does going below 2 g/L help? The model's "no" rests on one
+          confounded seed experiment.</p></div>
+      </div>
+      <div class="card probe">
+        <div class="top"><span class="tag">Probe · G-up @#25 (rank 25)</span>
+          <p class="od">G = 3<small> g/L</small></p>
+          <p class="note">The other bracket. Together with #25 itself (G = 2, already measured), ranks 24–25 give a clean
+          glucose dose–response at the best recipe.</p></div>
+      </div>
+      <div class="card probe">
+        <div class="top"><span class="tag">Probe · K @#25 (rank 23)</span>
+          <p class="od">K₂HPO₄ = 10<small> g/L</small></p>
+          <p class="note">#25 — the best recipe — has K₂HPO₄ 8, yet the model pushes every pick to 5. With rank 1
+          (#25 at K = 5) and #25 itself (K = 8), this completes a K = 5 / 8 / 10 dose–response at the best recipe.</p></div>
+      </div>
+      <div class="card probe">
+        <div class="top"><span class="tag">Probe · K-up @#15 (rank 22)</span>
+          <p class="od">K₂HPO₄ = 8<small> g/L</small></p>
+          <p class="note">The same K question asked at the second-best winner (#15, K = 5 measured 1.456): a paired
+          contrast that separates the K₂HPO₄ effect from the rest of the recipe.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Lab protocol for round 2</h2>
+    <div class="steps">
+      <div class="step"><span class="no"></span><div><h3>Test all 25 recipes under the fixed conditions</h3>
+        <p>pH 7, inoculum 0.1, 37 °C, 36 h, OD at 600 nm, no shaking. The batch is designed as a <em>set</em> —
+        cherry-picking the top rows destroys the controlled comparisons.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Re-culture #25 as a 26th well — the replicate control</h3>
+        <p>Glucose 2, Maltose 13, Cellobiose 10, Peptone 15, Yeast Extract 20, K₂HPO₄ 8, Tween 80 500.
+        Its OD 1.562 is a single unreplicated measurement anchoring this whole round; the replicate validates the
+        anchor and quantifies assay noise between rounds.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Replicate any OD &gt; 2.0 before declaring the target met</h3>
+        <p>A single reading above 2.0 can be noise; a replicated one is a result.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Record results for Round 3</h3>
+        <p>Append the 25 rows (plus the control) with their measured <code>yield</code> to <code>Results_1.csv</code>
+        and save as <code>Results_2.csv</code> — the direct input for the next round of the loop.</p></div></div>
+    </div>
+
+    <div class="files">
+      <span class="file"><span class="dot"></span>METIS_Media_Optimization_Round2.ipynb</span>
+      <span class="file"><span class="dot"></span>Results_1.csv</span>
+      <span class="file"><span class="dot"></span>Recommendations_Round2_25.csv</span>
+      <span class="file"><span class="dot"></span>Recommendations_Round2_25.xlsx</span>
+      <span class="file"><span class="dot"></span>README.md</span>
+    </div>
+  </section>
+
+  <footer>
+    Engine: METIS-style XGBoost ensemble + UCB with METIS's <code>bayesian_optimization()</code> concordance check ·
+    GP second opinion via scikit-learn. The shipped CSV/XLSX are authoritative (pinned versions in
+    <code>requirements.txt</code>; XGBoost predictions are version-sensitive, so a Colab rerun may differ slightly).
+    METIS: Pandi et&nbsp;al., <em>A versatile active learning workflow for optimization of genetic and metabolic networks</em>,
+    Nature Communications 2022 · <a href="https://github.com/amirpandi/METIS">github.com/amirpandi/METIS</a>
+  </footer>
+</div>
+
+<script>
+  // Round-1 measured results (rank, 7 components, measured OD). Winners: 25, 15, 24.
+  const r1 = [
+    [1,5,13,17,15,20,20,750,1.012],[2,4,10,10,15,5,10,1000,0.845],[3,7,13,10,15,20,10,750,0.655],
+    [4,8,10,17,10,20,5,500,0.789],[5,8,10,17,10,20,8,1000,0.468],[6,6,10,17,10,15,20,1000,0.897],
+    [7,9,10,14,15,20,8,250,0.722],[8,3,17,10,15,5,14,750,0.691],[9,9,10,11,15,10,20,250,0.856],
+    [10,3,10,14,10,10,17,1000,1.286],[11,5,13,11,15,15,11,1000,0.852],[12,5,13,11,10,5,20,500,0.943],
+    [13,5,17,14,15,20,8,1000,0.361],[14,9,10,14,15,10,20,250,0.652],[15,2,17,10,15,10,5,750,1.456],
+    [16,4,10,10,10,10,5,750,1.023],[17,9,17,10,15,15,14,250,0.846],[18,7,17,10,15,20,20,1000,0.659],
+    [19,3,13,10,15,15,14,500,0.341],[20,5,17,14,15,15,8,1000,0.968],[21,8,10,11,15,20,10,500,0.852],
+    [22,2,17,14,10,20,17,1000,0.893],[23,6,10,10,10,10,10,750,0.722],[24,2,17,17,15,5,5,250,1.326],
+    [25,2,13,10,15,20,8,500,1.562],
+  ];
+  const winners = new Set([25, 15, 24]);
+  const ODMAX = 1.6;
+  document.getElementById("r1rows").innerHTML = r1.map(r => {
+    const [rk, ...rest] = r; const od = rest[7];
+    const pct = Math.round(od / ODMAX * 100);
+    const star = winners.has(rk) ? `<span class="badge">winner</span>` : "";
+    return `<tr${winners.has(rk) ? ' class="winner-row"' : ''}>
+      <td class="rank">${rk}</td>
+      ${rest.slice(0,7).map(v=>`<td class="comp-col">${v}</td>`).join("")}
+      <td class="l"><span class="meter"><span class="bar"><span style="width:${pct}%"></span></span><span class="num">${od.toFixed(3)}</span></span>${star}</td>
+    </tr>`;
+  }).join("");
+
+  // Round-2 recommendations (rank, 7 components, pred_OD, dist-to-center, origin, isProbe)
+  const r2 = [
+    [1,2,13,10,15,20,5,500,1.173,1,"Box-#25",0],[2,2,10,10,20,20,5,500,1.168,3,"Box-#25",0],
+    [3,2,13,10,15,10,5,750,1.178,1,"Box-#15",0],[4,2,10,10,15,20,5,250,1.165,3,"Box-#25",0],
+    [5,2,13,10,20,20,5,250,1.167,3,"Box-#25",0],[6,2,13,10,20,10,5,1000,1.170,3,"Box-#15",0],
+    [7,2,10,11,15,20,5,500,1.159,3,"Box-#25",0],[8,2,17,10,20,10,5,750,1.167,1,"Box-#15",0],
+    [9,2,13,11,20,20,5,500,1.160,3,"Box-#25",0],[10,2,13,11,20,10,5,750,1.166,3,"Box-#15",0],
+    [11,2,13,10,20,5,5,750,1.165,3,"Box-#15",0],[12,2,13,11,15,10,5,1000,1.164,3,"Box-#15",0],
+    [13,2,17,10,15,5,5,750,1.158,1,"Recombination",0],[14,2,13,17,15,5,5,750,1.157,2,"Recombination",0],
+    [15,2,17,17,15,10,5,750,1.156,1,"Recombination",0],[16,2,13,17,15,10,5,500,1.152,3,"Box-#24",0],
+    [17,2,13,14,20,10,5,500,1.150,4,"Box-#24",0],[18,2,13,14,15,10,5,250,1.145,3,"Box-#24",0],
+    [19,2,13,17,20,10,5,250,1.144,3,"Box-#24",0],[20,2,17,14,15,10,5,500,1.143,2,"Box-#24",0],
+    [21,2,17,17,20,10,5,500,1.141,3,"Box-#24",0],[22,2,17,10,15,10,8,750,1.128,1,"Probe: K-up @#15",1],
+    [23,2,13,10,15,20,10,500,1.099,1,"Probe: K @#25",1],[24,1,13,10,15,20,8,500,0.628,1,"Probe: G-down @#25",1],
+    [25,3,13,10,15,20,8,500,0.802,1,"Probe: G-up @#25",1],
+  ];
+  document.getElementById("r2rows").innerHTML = r2.map(r => {
+    const [rk,g,m,c,p,ye,k,t,pred,dist,origin,isProbe] = r;
+    const badge = isProbe ? `<span class="badge ochre">probe</span>` : "";
+    return `<tr${isProbe ? ' class="probe-row"' : ''}>
+      <td class="rank">${rk}</td>
+      ${[g,m,c,p,ye,k,t].map(v=>`<td class="comp-col">${v}</td>`).join("")}
+      <td>${pred.toFixed(3)}</td><td>${dist}</td>
+      <td class="l">${origin}${badge}</td>
+    </tr>`;
+  }).join("");
+</script>
+
+</body>
+</html>
